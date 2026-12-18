@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "resourceCompatibility": {
+    "corePanel": {
+      "type": "0x62ECC59A",
+      "group": "0x00000000",
+      "instance": "9930779503444635141",
+      "sha256": "7a873757fa873938e24642a57741906eedcc1e9a32efb04032c0a1254c58dc69"
+    },
+    "versionResource": {
+      "type": "0x62ECC59A",
+      "group": "0x00000000",
+      "instance": "16071611108540513173"
+    }
+  },
+  "versions": [
+    {
+      "id": "maru_v1",
+      "name": "maru 版本一",
+      "package": {
+        "versionResource": {
+          "uncompressedSize": 884093,
+          "sha256": "9c305c2ef11cecf6b6df1d6031d5b40c12c112dc628ddd0a16d1e553ef9f1a78"
+        }
+      },
+      "script": {
+        "size": 34536,
+        "sha256": "ec0659c1f3571fd08056360b891a326d584df4f2ba2416b8a1e551c02ca48197"
+      }
+    },
+    {
+      "id": "maru_v2",
+      "name": "maru 版本二",
+      "package": {
+        "versionResource": {
+          "uncompressedSize": 3706293,
+          "sha256": "5ed01a7e39df552ceba39b20c6b9599e08c0334da4de60712b3f6764b5a9b4ae"
+        }
+      },
+      "script": {
+        "size": 34536,
+        "sha256": "ec0659c1f3571fd08056360b891a326d584df4f2ba2416b8a1e551c02ca48197"
+      }
+    }
+  ],
+  "dataTemplate": {
+    "resource": {
+      "type": "0x62ECC59A",
+      "group": "0x00000000",
+      "instance": "16071611108540513173"
+    },
+    "slots": 768,
+    "compatibility": "STRUCTURE_CHECKED_GAME_TEST_PENDING",
+    "note": "模板数据资源与两个原版差异资源共享 GFX 资源类型和 Instance；模板含 768 组 TSOW/TSID 槽位。静态检查不能替代游戏内验证。"
+  }
+}

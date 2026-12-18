@@ -29,6 +29,8 @@ function main(){
     [path.join(TOOL_DIR,"CAS分组筛选.exe"),"CAS分组筛选.exe"],
     [path.join(P,"node.exe"),"程序\\node.exe"],
     [path.join(P,"server.js"),"程序\\server.js"],
+    [path.join(P,"maru_detector.js"),"程序\\maru_detector.js"],
+    [path.join(P,"maru_versions.json"),"程序\\maru_versions.json"],
     [path.join(P,"scan.js"),"程序\\scan.js"],
     [path.join(P,"scan_par_reader.js"),"程序\\scan_par_reader.js"],
     [path.join(P,"bodytype_bridge.js"),"程序\\bodytype_bridge.js"],
