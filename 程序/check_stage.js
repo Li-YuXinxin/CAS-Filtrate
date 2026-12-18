@@ -14,10 +14,38 @@ function parseDbpf(file){
  }
  return entries;
 }
-function firstRaw(file){const e=parseDbpf(file)[0];if(!e)throw new Error("package 没有资源："+file);return e.raw}
-function countPanelRows(file,maxId){const s=firstRaw(file).toString("latin1"),ids=new Set();let m;const re=/TINISIMS:([0-9,]+)/g;while((m=re.exec(s)))for(const n of m[1].split(","))if(n!==""&&(maxId==null||Number(n)<=maxId))ids.add(Number(n));return ids}
+function swfAbcStrings(raw){
+ const out=[];let t=8;
+ while(t+2<=raw.length){
+  const r=raw.readUInt16LE(t);t+=2;const code=r>>6;let len=r&63;
+  if(len===63){len=raw.readUInt32LE(t);t+=4}
+  if(code===82&&t+len<=raw.length){
+   const d=raw.subarray(t,t+len);let p=4;
+   while(p<d.length&&d[p]!==0)p++;p++;
+   const u30=()=>{let v=0,sh=0,b=0;for(let i=0;i<5;i++){b=d[p++];v|=(b&0x7f)<<sh;sh+=7;if(!(b&0x80))break}return v>>>0};
+   if(p+4<=d.length){
+    p+=4;
+    const ic=u30();for(let i=1;i<ic;i++)u30();
+    const uc=u30();for(let i=1;i<uc;i++)u30();
+    const dc=u30();p+=(dc-1)*8;
+    const sc=u30();
+    for(let i=1;i<sc;i++){const l=u30();if(p+l>d.length)break;out.push(d.subarray(p,p+l).toString("utf8"));p+=l}
+   }
+  }
+  t+=len;
+ }
+ return out;
+}
+function countPanelRows(raw,maxId){
+ const ids=new Set();
+ for(const s of swfAbcStrings(raw)){
+  const m=/^TINISIMS:(\d+)$/.exec(s);
+  if(m){const n=Number(m[1]);if(maxId==null||n<=maxId)ids.add(n)}
+ }
+ return ids;
+}
 function readManifest(dir,name){const file=path.join(dir,name);try{const m=JSON.parse(fs.readFileSync(file,"utf8"));return m}catch{return null}}
-function countDataRows(file){const b=firstRaw(file),idxs=new Set();let pos=0;while((pos=b.indexOf("TSOW",pos))>=0){const after=b.slice(pos+4,pos+8).toString("latin1");if(/^\d{3}:/.test(after)){const v=b.slice(pos+8,pos+11).toString("latin1").replace(/[^0-9-]/g,""),n=Number(v);if(n>=0)idxs.add(n)}pos+=4}return idxs}
+function countDataRows(b){const idxs=new Set();let pos=0;while((pos=b.indexOf("TSOW",pos))>=0){const after=b.slice(pos+4,pos+8).toString("latin1");if(/^\d{3}:/.test(after)){const v=b.slice(pos+8,pos+11).toString("latin1").replace(/[^0-9-]/g,""),n=Number(v);if(n>=0)idxs.add(n)}pos+=4}return idxs}
 const dir=process.argv[2];if(!dir){console.log("用法：check_stage.js <待写入目录>");process.exit(2)}
 const panelFile=path.join(dir,"0000_CAS_CC分组面板.package"),dataFile=path.join(dir,"0000_CAS_CC分组数据.package");
 if(!fs.existsSync(panelFile)||!fs.existsSync(dataFile)){console.log("❌ 面板包或数据包缺失，停止写入 Mods");process.exit(1)}
@@ -30,7 +58,7 @@ try{
  const panelManifest=readManifest(dir,"panel_manifest.json"),dataManifest=readManifest(dir,"data_manifest.json");
  if(!panelManifest||!Array.isArray(panelManifest.rowIds))throw new Error("panel_manifest.json 缺失或格式错误");
  if(!dataManifest||!Array.isArray(dataManifest.rowIds))throw new Error("data_manifest.json 缺失或格式错误");
- const data=countDataRows(dataFile),maxRow=data.size?Math.max(...data):-1,panelActual=countPanelRows(panelFile,maxRow);
+ const data=countDataRows(dataRes.raw),maxRow=data.size?Math.max(...data):-1,panelActual=countPanelRows(panelRes.raw,maxRow);
  const panelExpected=new Set(panelManifest.rowIds.map(Number)),dataExpected=new Set(dataManifest.rowIds.map(Number));
  const missingInData=[...panelExpected].filter(x=>!data.has(x)),missingInPanel=[...dataExpected].filter(x=>!panelExpected.has(x)),missingInPackage=[...panelExpected].filter(x=>!panelActual.has(x));
  const result={panelResource:{type:"0x62ECC59A",instance:"9930779503444635141",size:panelRes.raw.length},dataResource:{type:"0x62ECC59A",instance:"16071611108540513173",size:dataRes.raw.length},

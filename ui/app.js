@@ -1113,13 +1113,16 @@ const MARU_URL = "https://www.curseforge.com/sims4/mods/dynamic-cas-columns",
   maruLink = (t) =>
     ` <a href="${MARU_URL}" target="_blank" title="maru \u7684\u539F\u4F5C\u9875\u9762\uFF08CurseForge\uFF09" style="color:inherit;text-decoration:underline;text-underline-offset:2px;">${t}</a>`;
 function renderPre(t) {
-  const e = (t.items || []).find((o) => /Companion/.test(o.name)),
+  const e = (t && t.items ? t.items : []).find((o) => /Companion/.test(o.name)),
     n = $("preNote");
+  if (!n) return;
   if (!e) {
     n.style.display = "none";
     return;
   }
   n.style.display = "flex";
+  const s = $("preText");
+  if (!s) return;
   const c = escapeHtml(e.name || "\u524D\u7F6E maru_Dynamic_CAS_Companion");
   e.level === "ok"
     ? ((n.style.color = "#6fa98a"),

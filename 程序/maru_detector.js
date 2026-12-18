@@ -95,8 +95,16 @@ function walk(dir, predicate, maxDepth = 12) {
 function readConfig() {
   return JSON.parse(fs.readFileSync(CONFIG, "utf8"));
 }
-function inspectDataTemplate() {
-  const file = path.join(__dirname, "..", "素材", "模板数据.package");
+function getDataTemplatePath(versionId) {
+  const name =
+    versionId === "maru_v2"
+      ? "模板数据_CC拾简版.package"
+      : "模板数据.package";
+
+  return path.join(__dirname, "..", "素材", name);
+}
+function inspectDataTemplate(versionId) {
+  const file = getDataTemplatePath(versionId);
   try {
     const parsed = parseDbpf(file);
     const r = parsed.entries.find(
@@ -124,6 +132,7 @@ function inspectDataTemplate() {
     return {
       ok: true,
       status: "STRUCTURE_CHECKED_GAME_TEST_PENDING",
+      templateFile: file,
       resource: {
         type: "0x62ECC59A",
         group: "0x00000000",
@@ -332,12 +341,12 @@ function detectMods(modsPath) {
     return result;
   }
   result.status = c.version.id === "maru_v1" ? "SUPPORTED_V1" : "SUPPORTED_V2";
-  result.dataResource = inspectDataTemplate();
+  result.dataResource = inspectDataTemplate(c.version.id);
   if (!result.dataResource.ok) {
     result.generationAllowed = false;
     result.issues.push({
       code: "DATA_TEMPLATE_INCOMPATIBLE",
-      file: path.join(__dirname, "..", "素材", "模板数据.package"),
+      file: getDataTemplatePath(c.version.id),
       message: result.dataResource.message,
     });
     return result;
