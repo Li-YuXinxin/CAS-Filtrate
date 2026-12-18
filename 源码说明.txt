@@ -1,0 +1,51 @@
+CAS 分组筛选 · 源码包说明
+==========================
+
+一、这包是什么
+只有代码和必需的素材，不含任何运行时与界面外壳。适合看代码、改代码、二次开发或存档。
+可直接运行的那份在《CAS离线筛选工具·共享版》压缩包里。
+
+二、目录与文件
+程序\server.js          本地服务，监听 127.0.0.1:7317~7336（首个空端口），所有 /api/* 接口都在这
+程序\scan.js            Mods 扫描：遍历目录、解析每个 package 的 CASPart 编号与部位
+程序\build_data.js      生成数据包：把编号写进 768 槽槽表（TSOW/TSID），出 0000_CAS_CC分组数据.package
+程序\build_panel.js     生成面板包：改 AS 源码→ffdec 编译 SWF→塞进 maru 面板基座，出 0000_CAS_CC分组面板.package
+程序\check_stage.js     生成前后自检：包数、槽占用、编号是否齐全
+程序\merge_maru_filter.js   把筛选资源并进 maru 包（当前实现把目标资源写死为第 0 条，需按 inst+group 改）
+程序\mods_path.js       定位 Mods 目录（含 OneDrive、重定向处理）
+程序\gamecheck.js       判断游戏是否开着（进程/内存）
+程序\namefix.js         作者名/文件名规范化
+程序\bodytype_*.js      读 S4Studio.dll，取 CASPart 的部位（身体类型）
+程序\scan_par_reader.js 读 S4S 导出的 par 文件
+程序\s4s_parse.ps1     PowerShell 版包解析（备用路径）
+程序\启动界面.bat       用 node.exe 起 server.js
+程序\扫描.bat           命令行扫描
+程序\关闭界面.bat       结束服务
+程序\界面配置.json      用户配置，本包为 {}
+素材\CASFilterPane.as   筛选面板的 ActionScript 源码（真正画 UI 的地方）
+素材\maru_fix.swf       maru 原版面板 SWF（CC BY 4.0，署名 maru）
+素材\maru_fix.bin       同一份 SWF 的二进制副本，build_panel 当基座用
+素材\模板数据.package    768 槽空模板（本包已清空，0 条 CC 编号），build_data 往里写
+ui\index.html           主界面
+ui\app.js               主界面逻辑（所有前端函数都在同一个主闭包内）
+ui\guide.html           图文教程页
+ui\guide.png            占位图（原图含作者电脑路径，已移除）
+selfcheck.js            自检脚本，被 自检.bat 调用
+
+三、怎么把它跑起来
+1. 把一个 node.exe（16 以上）复制进 程序\ 。
+2. 双击 程序\启动界面.bat ，会自动用 Edge 应用窗口打开 http://127.0.0.1:7317/ 。
+3. 界面外壳（CAS分组筛选.exe + 三个 WebView2 dll）在共享版里；没有它也能跑，只是窗口换成 Edge。
+
+四、改代码要注意
+1. 改 ui\app.js：新增函数必须和 renderPaths 等函数放在同一个主闭包内，塞进独立 IIFE 会报未定义。
+2. 改面板 UI：改 素材\CASFilterPane.as 后，重新编译需要 Java 8+ 和 FFDec；
+   build_panel.js 里有 ffdec / java 的路径常量，指向 运行环境\ 目录，本包没带，请改成自己机器上的。
+3. 生成包名不能随便改：server.js 里 GENERATED_PACK_NAMES、scan.js 里 DATA_OUT_NAME/PANEL_OUT_NAME
+   和 stalePackages 正则、build_data/build_panel/check_stage 都要同步。
+4. 两个包的资源号是固定的（面板 62ECC59A / inst 9930779503444635141，数据同 kind / inst 16071611108540513173），
+   和 maru、CC拾简、冬雾桥 抢同一号，改号会导致游戏里认不出来。
+
+五、许可
+maru Dynamic CAS Companion 与 素材\maru_fix.* 版权归 maru，CC BY 4.0，保留署名。
+其余代码可自行修改与分发。

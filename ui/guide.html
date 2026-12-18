@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用说明书 · CAS 分组筛选</title>
+<style>
+  :root{
+    --pink:#e8628a; --pink-deep:#d84674; --ink:#3a2b31; --muted:#8d747e;
+    --line:#f3dde5; --card:#fff; --bg:#fbf3f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);display:flex;flex-direction:column;
+  }
+  .ghead{
+    flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:14px 18px;border-bottom:1px solid var(--line);background:var(--card);
+  }
+  .ghead .logo{
+    width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(150deg,var(--pink),var(--pink-deep));
+    color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .ghead .t{font-size:15px;font-weight:700;}
+  .ghead .s{font-size:11px;color:var(--muted);margin-top:2px;}
+  .gtools{
+    flex:0 0 auto;display:flex;align-items:center;gap:8px;
+    padding:10px 18px;border-top:1px solid var(--line);background:var(--card);
+  }
+  .gtools button{
+    min-width:32px;height:30px;padding:0 10px;border:1px solid var(--line);background:#fff;
+    border-radius:9px;color:var(--ink);font-size:14px;cursor:pointer;line-height:1;
+  }
+  .gtools button:hover{border-color:var(--pink);color:var(--pink);}
+  .gtools .zval{font-size:12px;color:var(--muted);min-width:52px;text-align:center;}
+  .gtools .tip{margin-left:auto;font-size:11px;color:var(--muted);}
+  .gbody{flex:1 1 auto;overflow:auto;padding:14px;cursor:grab;}
+  .gbody.dragging{cursor:grabbing;}
+  #stage{position:relative;width:max-content;min-width:100%;margin:0 auto;transform-origin:0 0;}
+  #gimg{
+    display:block;height:auto;border-radius:10px;user-select:none;-webkit-user-drag:none;
+    box-shadow:0 10px 30px rgba(196,120,148,.16);background:#fff;
+  }
+</style>
+</head>
+<body>
+  <div class="ghead">
+    <div class="logo">C</div>
+    <div>
+      <div class="t">使用说明书</div>
+      <div class="s">CAS 分组筛选 · 小白图文教程（滚轮或按钮放大，可拖动查看）</div>
+    </div>
+  </div>
+  <div class="gbody" id="gbody">
+    <div id="stage"><img id="gimg" src="guide.png" alt="CAS 分组筛选使用说明书"></div>
+  </div>
+  <div class="gtools">
+    <button id="zout" title="缩小">－</button>
+    <span class="zval" id="zval">100%</span>
+    <button id="zin" title="放大">＋</button>
+    <button id="zreset" title="复位">复位</button>
+    <span class="tip">双击图片放大 / 复位</span>
+  </div>
+
+<script>
+(function(){
+  const body=document.getElementById('gbody'),
+        stage=document.getElementById('stage'),
+        img=document.getElementById('gimg'),
+        zval=document.getElementById('zval');
+  let f=1, z=1, imgW=0, dx=0, dy=0;
+
+  function apply(){
+    const s=f*z;
+    stage.style.transform='scale('+s+')';
+    stage.style.left=dx+'px';
+    stage.style.top=dy+'px';
+    zval.textContent=Math.round(z*100)+'%';
+  }
+  function fit(){
+    const cw=body.clientWidth-28;
+    if(imgW>0) f=cw/imgW;
+    apply();
+  }
+  function zoom(nz){
+    nz=Math.min(5,Math.max(1,nz));
+    z=nz; apply();
+  }
+  function loadImg(){
+    imgW=img.naturalWidth||1080;
+    img.style.width=imgW+'px';
+    fit();
+  }
+
+  img.addEventListener('load',loadImg);
+  if(img.complete){ loadImg(); }
+
+  document.getElementById('zin').addEventListener('click',()=>zoom(z*1.4));
+  document.getElementById('zout').addEventListener('click',()=>zoom(z/1.4));
+  document.getElementById('zreset').addEventListener('click',()=>{ z=1; dx=0; dy=0; apply(); });
+
+  body.addEventListener('wheel',function(e){
+    e.preventDefault();
+    zoom(z*(e.deltaY<0?1.15:1/1.15));
+  },{passive:false});
+
+  let pd=false, sx=0, sy=0;
+  body.addEventListener('pointerdown',function(e){
+    pd=true; body.classList.add('dragging');
+    sx=e.clientX-dx; sy=e.clientY-dy;
+    try{ body.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  body.addEventListener('pointermove',function(e){
+    if(!pd) return;
+    dx=e.clientX-sx; dy=e.clientY-sy; apply();
+  });
+  body.addEventListener('pointerup',function(){ pd=false; body.classList.remove('dragging'); });
+  body.addEventListener('pointercancel',function(){ pd=false; body.classList.remove('dragging'); });
+
+  img.addEventListener('dblclick',function(){ zoom(z>1.5?1:2.5); });
+  window.addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>
